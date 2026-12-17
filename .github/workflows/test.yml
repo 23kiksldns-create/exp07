@@ -77,7 +77,7 @@ jobs:
                   else:
                       tid = item["id"]
                       raw_r = item.get("runner", "ubuntu-24.04")
-                      runner = "macos-latest" if tid == "safari" else ("ubuntu-24.04" if raw_r == "ubuntu-latest" else raw_r)
+                      runner = "ubuntu-24.04" if raw_r == "ubuntu-latest" else raw_r
                   out.append({"task": tid, "runner": runner})
               return out
 
@@ -168,7 +168,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-exp07-v1
+          key: ${{ runner.os }}-${{ runner.arch }}-pip-exp07-v1
 
       - name: Install Python deps
         run: python3 -m pip install --quiet zstandard pillow numpy scipy
@@ -181,7 +181,7 @@ jobs:
             .ci-pw
             ~/.cache/ms-playwright
             ~/Library/Caches/ms-playwright
-          key: ${{ runner.os }}-playwright-${{ env.PW_VERSION }}-v1
+          key: ${{ runner.os }}-${{ runner.arch }}-playwright-${{ env.PW_VERSION }}-v1
 
       - name: Install Playwright & browsers (chromium, webkit)
         run: |
