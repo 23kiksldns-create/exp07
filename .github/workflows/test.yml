@@ -152,6 +152,13 @@ jobs:
             tar --zstd -xf .snap-math/*.tar.zst code/dist/math
             rm -rf .snap-math
           fi
+          if [ ! -f "DELIVERY/FINAL/math.zip.part00" ]; then
+            echo "[ci] Hydrating immutable DELIVERY/FINAL/math.zip.part* from pinned snap-cb2d24a ..."
+            mkdir -p .snap-mzip DELIVERY/FINAL
+            gh release download "snap-cb2d24a" --repo "${{ github.repository }}" --pattern "*.tar.zst" --dir .snap-mzip
+            tar --zstd -xf .snap-mzip/*.tar.zst DELIVERY/FINAL/math.zip.part00 DELIVERY/FINAL/math.zip.part01 DELIVERY/FINAL/math.zip.part02
+            rm -rf .snap-mzip
+          fi
 
       - name: Setup Node 22
         uses: actions/setup-node@v4
@@ -273,6 +280,13 @@ jobs:
             gh release download "snap-62d0e21" --repo "${{ github.repository }}" --pattern "*.tar.zst" --dir .snap-math
             tar --zstd -xf .snap-math/*.tar.zst code/dist/math
             rm -rf .snap-math
+          fi
+          if [ ! -f "DELIVERY/FINAL/math.zip.part00" ]; then
+            echo "[ci] Hydrating immutable DELIVERY/FINAL/math.zip.part* from pinned snap-cb2d24a ..."
+            mkdir -p .snap-mzip DELIVERY/FINAL
+            gh release download "snap-cb2d24a" --repo "${{ github.repository }}" --pattern "*.tar.zst" --dir .snap-mzip
+            tar --zstd -xf .snap-mzip/*.tar.zst DELIVERY/FINAL/math.zip.part00 DELIVERY/FINAL/math.zip.part01 DELIVERY/FINAL/math.zip.part02
+            rm -rf .snap-mzip
           fi
 
       - name: Download parallel task artifacts
