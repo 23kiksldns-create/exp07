@@ -23,7 +23,7 @@ env:
 jobs:
   plan:
     name: Build Matrix (${{ inputs.plan }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
       matrix: ${{ steps.parse.outputs.matrix }}
@@ -68,10 +68,11 @@ jobs:
               for item in items:
                   if isinstance(item, str):
                       tid = item
-                      runner = "macos-latest" if tid == "safari" else "ubuntu-latest"
+                      runner = "macos-latest" if tid == "safari" else "ubuntu-24.04"
                   else:
                       tid = item["id"]
-                      runner = "macos-latest" if tid == "safari" else item.get("runner", "ubuntu-latest")
+                      raw_r = item.get("runner", "ubuntu-24.04")
+                      runner = "macos-latest" if tid == "safari" else ("ubuntu-24.04" if raw_r == "ubuntu-latest" else raw_r)
                   out.append({"task": tid, "runner": runner})
               return out
 
@@ -121,7 +122,13 @@ jobs:
             if ! command -v ffmpeg >/dev/null 2>&1; then brew install ffmpeg; fi
           fi
 
-      - name: Download & unpack snapshot
+      - name: Cache immutable math 1.1.0-3star
+        uses: actions/cache@v4
+        with:
+          path: code/dist/math
+          key: exp07-math-1.1.0-3star-v1
+
+      - name: Download & unpack snapshot (plus pinned math fallback)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -129,6 +136,13 @@ jobs:
           gh release download "${{ inputs.snapshot }}" --repo "${{ github.repository }}" --pattern "*.tar.zst" --dir .snap
           tar --zstd -xf .snap/*.tar.zst
           rm -rf .snap
+          if [ ! -f "code/dist/math/index.json" ]; then
+            echo "[ci] Hydrating immutable code/dist/math from pinned snap-62d0e21 ..."
+            mkdir -p .snap-math
+            gh release download "snap-62d0e21" --repo "${{ github.repository }}" --pattern "*.tar.zst" --dir .snap-math
+            tar --zstd -xf .snap-math/*.tar.zst code/dist/math
+            rm -rf .snap-math
+          fi
 
       - name: Setup Node 22
         uses: actions/setup-node@v4
@@ -206,7 +220,13 @@ jobs:
             sudo apt-get update && sudo apt-get install -y --no-install-recommends zstd
           fi
 
-      - name: Download & unpack snapshot
+      - name: Cache immutable math 1.1.0-3star
+        uses: actions/cache@v4
+        with:
+          path: code/dist/math
+          key: exp07-math-1.1.0-3star-v1
+
+      - name: Download & unpack snapshot (plus pinned math fallback)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -214,6 +234,13 @@ jobs:
           gh release download "${{ inputs.snapshot }}" --repo "${{ github.repository }}" --pattern "*.tar.zst" --dir .snap
           tar --zstd -xf .snap/*.tar.zst
           rm -rf .snap
+          if [ ! -f "code/dist/math/index.json" ]; then
+            echo "[ci] Hydrating immutable code/dist/math from pinned snap-62d0e21 ..."
+            mkdir -p .snap-math
+            gh release download "snap-62d0e21" --repo "${{ github.repository }}" --pattern "*.tar.zst" --dir .snap-math
+            tar --zstd -xf .snap-math/*.tar.zst code/dist/math
+            rm -rf .snap-math
+          fi
 
       - name: Download parallel task artifacts
         uses: actions/download-artifact@v4
